@@ -570,6 +570,9 @@ const S={
  cards:[{name:'간편결제',sub:'등록된 계좌',main:true},{name:'체크카드',sub:'신한 1234',main:false}], newCard:false,
  chat:{topic:'home',log:[],chips:[],typing:false}
 };
+/* 예시 계정: "이미 계정이 있습니다"로 들어올 때만 불러온다 */
+const DEMO=structuredClone(S);
+function demoState(){const wf=S.wf;Object.assign(S,structuredClone(DEMO),{wf});}
 const settleOf=s=>Math.round(s.price*(s.rate||.6));
 /* 한 계정: 연결한 AI는 모두 유료 요금제. Claude Pro는 주간 한도에 걸려 사고, GPT Plus는 남아서 판다 */
 const ME='ABC123';
@@ -686,7 +689,7 @@ def('login','A-05','간편 로그인',null,p=>`${hdr('')}<div class="body" style
   <label class="field mt32"><input id="in-phone" value="010-1234-5678" aria-label="휴대폰 번호"></label>
   <label class="field mt12"><input id="in-code" value="123456" aria-label="인증번호"><span class="tiny">02:41</span></label>
   <p class="note mt12">문자로 받은 인증번호 6자리 입력</p>
- </div><div class="foot">${p&&p.k==='ex'?'<button class="btn" data-go="home" data-tab="1">로그인</button>':'<button class="btn" data-go="terms">계속</button>'}<div class="row" style="justify-content:center;gap:18px">${['Apple','Google'].map(x=>`<button class="btn t" ${p&&p.k==='ex'?'data-go="home" data-tab="1"':'data-go="terms"'} style="width:auto">${x}로 계속</button>`).join('')}</div></div>`);
+ </div><div class="foot">${p&&p.k==='ex'?'<button class="btn" data-act="exlogin">로그인</button>':'<button class="btn" data-go="terms">계속</button>'}<div class="row" style="justify-content:center;gap:18px">${['Apple','Google'].map(x=>`<button class="btn t" ${p&&p.k==='ex'?'data-act="exlogin"':'data-go="terms"'} style="width:auto">${x}로 계속</button>`).join('')}</div></div>`);
 const TERMS={
  t1:['크레셀 이용약관',['크레셀은 AI 회사와 제휴해 남는 사용량을 크레딧으로 거래하는 서비스입니다.','가격은 남은 기간에 따라 크레셀이 정합니다. 판매 금액은 판매자 60%, AI 회사 30%, 크레셀 10%로 나눕니다.','우선 노출을 켠 판매는 판매자 55%, 크레셀 15%로 나눕니다. AI 회사 몫은 같습니다.','충전에 실패하면 결제는 자동으로 취소됩니다. 기한이 지난 크레딧은 소멸하며 환불되지 않습니다.']],
  t2:['개인정보 수집과 이용',['수집 항목: 휴대폰 번호, 닉네임, 결제 수단 등록 정보, 정산 계좌','이용 목적: 본인 확인, 결제와 정산, 거래 문제 처리','탈퇴 시 법정 보관 대상 거래 기록을 제외하고 즉시 삭제합니다.']],
@@ -1192,7 +1195,7 @@ const later=(f,ms=320)=>setTimeout(f,window.__still?0:ms);
 const A={
  launch:()=>{const t=scr.querySelector('.lapp.cr .lt'),r=t&&t.getBoundingClientRect(),v=scr.getBoundingClientRect(),k=v.width/scr.offsetWidth||1;const o=document.createElement('div');o.className='launchov';o.textContent='CRESELL';
   if(r){o.style.setProperty('--ox',((r.left+r.width/2-v.left)/k)+'px');o.style.setProperty('--oy',((r.top+r.height/2-v.top)/k)+'px');}
-  scr.appendChild(o);setTimeout(()=>{stack=[];go('home',{},true,'jump');},window.__still?0:700);},
+  scr.appendChild(o);setTimeout(()=>{stack=[];if(!S.fresh)freshState();go('splash',{},true,'jump');},window.__still?0:700);},
  launchx:()=>toast('시연용 바탕화면입니다. 크레셀 아이콘을 눌러 주세요'),
  topnoti:()=>{scr.querySelectorAll('.hbanner').forEach(e=>e.remove());const a=S.autoCh,q=a.on?quickFill(bm(),a.cr,a.days):null;
   setTimeout(()=>{const b=document.createElement('button');b.className='hbanner';
@@ -1250,6 +1253,7 @@ const A={
  selltab:d=>{S.sellTab=d.k;render();},
  /* 스플래시의 시작하기는 가입이므로 새 고객 상태에서 시작. 이미 계정이 있으면 예시 데이터 계정으로 로그인 */
  startnew:()=>{if(!S.fresh)freshState();go('intro1');},
+ exlogin:()=>{demoState();stack=[];go('home',{},true,'tab');},
  autorun:()=>{const a=S.autoCh;S.cart.clear();quickFill(bm(),a.cr,a.days).picks.forEach(x=>S.cart.set(x.id,x.cr));const t=cartSum();
    if(a.used+t>a.max){S.cart.clear();go('auto-charge');later(()=>toast('월 최대 금액 초과, 자동 충전 보류'));return;}
    a.used+=t;S.failed=false;commit();go('done');later(()=>toast(`자동 충전 완료. ${a.cr}크레딧, ${won(t)}`));},
@@ -1288,7 +1292,7 @@ addEventListener('mouseup',e=>{if(e.button===3){e.preventDefault();back();}});
 setInterval(()=>{if(window.__still)return;S.t++;scr.querySelectorAll('[data-exp]').forEach(el=>{const s=secLeft(+el.dataset.exp);el.textContent=el.dataset.fmt==='clock'?fClock(s):fShort(s);});},1000);
 
 /* ---------- 흐름도 보드 (?board=D, 캡처 전용) ---------- */
-const ACTGO={buynow:'cart',paynow:'paying',quickpay:'pay-confirm',quickcart:'cart',reco:'quick',retry:'paying',sellpost:'sell-done',sellpredict:'sell-amount',wdgo:'withdraw-done',oauthok:'linked',cardadd:'pay-manage',pickmodel:'market',unlist:'selling',termagree:'terms',autosave:'sell-home',autochsave:'my',startnew:'intro1',guideclose:'my',autorun:'done',sellpick:'sell-home'};
+const ACTGO={buynow:'cart',paynow:'paying',quickpay:'pay-confirm',quickcart:'cart',reco:'quick',retry:'paying',sellpost:'sell-done',sellpredict:'sell-amount',wdgo:'withdraw-done',oauthok:'linked',cardadd:'pay-manage',pickmodel:'market',unlist:'selling',termagree:'terms',autosave:'sell-home',autochsave:'my',startnew:'intro1',exlogin:'home',guideclose:'my',autorun:'done',sellpick:'sell-home'};
 const AUTO={paying:'charging',charging:'done'};
 function buildBoard(g,opt={}){
   const all=g==='all',GK=Object.keys(G),keep=[cur,param];
