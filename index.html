@@ -448,11 +448,7 @@ html.app .scr .sbar{height:max(10px,env(safe-area-inset-top,0px));visibility:hid
     </div>
     <div class="col" style="gap:6px">
       <span class="lbl">보기</span>
-      <div class="seg2" role="group" aria-label="보기">
-        <button type="button" id="v-ui" aria-pressed="true">완성 화면</button>
-        <button type="button" id="v-wf" aria-pressed="false">와이어프레임</button>
-      </div>
-      <button type="button" class="navbtn" id="v-all" style="margin-top:4px">전체 흐름도 (61개 화면 한 화면에)</button>
+      <button type="button" class="navbtn" id="v-all">전체 흐름도 (61개 화면 한 화면에)</button>
     </div>
     <label class="col" style="gap:6px"><span class="lbl">화면 고르기</span>
       <select class="mobsel" id="mobsel"></select>
@@ -1025,7 +1021,7 @@ def('my','H-01','마이페이지',null,()=>`${bigHdr('마이')}<div class="body"
   <b style="font-size:20px">${ME}</b>${meta(myDeals()?`거래 ${myDeals()}건`:'거래 없음',S.sold.length?I('star',12)+'4.9':'')}
   <div class="hcard mt16"><span class="tiny">판매 정산, 출금 가능</span><div class="row mt4"><span class="huge" style="font-size:28px"><span data-up="${avail()}">${won(avail())}</span></span><button class="btn sm" data-go="${S.bank.num?'withdraw':'bank'}" ${avail()>=MIN_WD?'':'disabled'}>출금</button></div>${pending()?`<div class="tiny mt4">정산 예정 ${won(pending())}</div>`:''}</div>
   <div class="list mt16" style="border-top:1px solid var(--line)">${navRow('자동 충전','','auto-charge',`<span class="tag ${S.autoCh.on?'a':''}">${S.autoCh.on?'켜짐':'꺼짐'}</span>`,'','zap')}${navRow('연결된 AI','','accounts',`<span class="tiny">${Object.keys(S.linked).filter(k=>S.linked[k]).join(', ')||'없음'}</span>`,'','link')}${navRow('알림','','notif-set','','','bell')}${navRow('결제 수단','','pay-manage',`<span class="tiny">${S.cards.length}개</span>`,'','card')}${navRow('정산 계좌','','bank',`<span class="tiny">${S.bank.num?S.bank.name:'미등록'}</span>`,'','wallet')}${navRow('친구 초대','','invite',S.invited?`<span class="tiny">${S.invited}명</span>`:'','','gift')}${navRow('고객센터','','chat','','','help')}${navRow('이용 가이드','','intro1','','data-k="g"','book')}</div>
-  <div class="tiny mt16">과제 제출용</div>
+  <div class="tiny mt16">시연용</div>
   <div class="list mt8" style="border-top:1px solid var(--line)"><button class="li" data-act="topnoti"><span class="ri">${I('bell',19)}</span><span class="grow"><span class="t" style="font-size:15px">상단 알림 예시 보기</span><div class="tiny mt4">한도에 걸렸을 때 화면 위로 내려오는 알림</div></span>${CHEV}</button><button class="li" data-act="wfboard"><span class="ri">${I('list',19)}</span><span class="grow"><span class="t" style="font-size:15px">와이어프레임 보기</span><div class="tiny mt4">화면 ${MAIN.length}개와 연결선을 한 화면에서</div></span>${CHEV}</button></div>
  </div>${tabs('my')}`,{tab:true});
 def('accounts','H-02','연결된 AI 계정 관리',null,()=>{const ask=S.unlinkAsk;return `${hdr('연결된 AI')}<div class="body">
@@ -1202,7 +1198,7 @@ const A={
    if(a.on)b.dataset.act='autorun';else b.dataset.go='quick';
    b.innerHTML=`<span class="ic">C</span><span class="grow"><span class="row"><b>크레셀</b><span class="tiny">지금</span></span><span style="font-size:13.5px;line-height:1.5;display:block;margin-top:2px">${a.on?`${bm()} 잔여 5%. 자동 충전 ${a.cr}크레딧, ${won(q.sum)}.`:`${bm()} 잔여 5%. 10크레딧 ${won(lowest(bm()))}부터 바로 충전할 수 있습니다.`}</span></span>`;
    scr.appendChild(b);setTimeout(()=>{if(b.isConnected){b.classList.add('out');setTimeout(()=>b.remove(),320);}},6000);},350);},
- wfboard:()=>buildBoard('all',{view:true,wf:true,wfBack:S.wf}),
+ wfboard:()=>buildBoard('all',{view:true,wf:false,wfBack:false}),
  back,
  cart:d=>{const l=byId(d.id),was=S.cart.size;S.cart.has(d.id)?S.cart.delete(d.id):S.cart.set(d.id,l.cr);S.cartTouched=true;S._popFoot=!was&&S.cart.size>0;render();},
  cartx:(d,el)=>{const row=el.closest('.li');S.cartTouched=true;const fin=()=>{S.cart.delete(d.id);render();};if(reduce||!row){fin();return;}const h=row.offsetHeight;row.animate([{opacity:1,height:h+'px'},{opacity:0,height:'0px',paddingTop:'0px',paddingBottom:'0px'}],{duration:240,easing:'ease-in'}).onfinish=fin;},
@@ -1349,7 +1345,7 @@ function buildBoard(g,opt={}){
 function boardView(host,b,BW,BH,all,opt){
   let k=1,tx=0,ty=0;
   const tool=document.createElement('div');tool.className='btool';
-  tool.innerHTML=`<b>크레셀 전체 흐름도</b><button type="button" data-z="fit">전체 맞춤</button><button type="button" data-z="out" aria-label="축소">-</button><span class="zv"></span><button type="button" data-z="in" aria-label="확대">+</button><span class="sep"></span>${Object.keys(G).map((g,r)=>`<button type="button" data-row="${r}">${g}</button>`).join('')}<span class="sep"></span><button type="button" data-v="ui" aria-pressed="${!opt.wf}">완성 화면</button><button type="button" data-v="wf" aria-pressed="${!!opt.wf}">와이어</button><span class="sep"></span><button type="button" data-v="proto">프로토타입으로</button>`;
+  tool.innerHTML=`<b>크레셀 전체 흐름도</b><button type="button" data-z="fit">전체 맞춤</button><button type="button" data-z="out" aria-label="축소">-</button><span class="zv"></span><button type="button" data-z="in" aria-label="확대">+</button><span class="sep"></span>${Object.keys(G).map((g,r)=>`<button type="button" data-row="${r}">${g}</button>`).join('')}<span class="sep"></span><button type="button" data-v="proto">프로토타입으로</button>`;
   document.body.appendChild(tool);
   const hint=document.createElement('div');hint.className='bhint';hint.textContent='끌어서 이동, 휠이나 두 손가락으로 확대, 화면을 누르면 그 화면부터 시연';document.body.appendChild(hint);
   const MW=innerWidth<700?96:190,mk=MW/BW,mini=document.createElement('div');mini.className='bmini';mini.style.cssText=`width:${MW}px;height:${Math.round(BH*mk)}px`;
@@ -1399,9 +1395,7 @@ const jump=id=>{stack=[];if(id==='chat')chatStart('home');cur=id;param={};render
 idx.addEventListener('click',e=>{const b=e.target.closest('button');if(b)jump(b.dataset.id);});
 sel.addEventListener('change',()=>jump(sel.value));
 const setPressed=(a,b,v)=>{document.getElementById(a).setAttribute('aria-pressed',v);document.getElementById(b).setAttribute('aria-pressed',!v);};
-document.getElementById('v-ui').onclick=()=>{S.wf=false;setPressed('v-ui','v-wf',true);render('jump');};
-document.getElementById('v-wf').onclick=()=>{S.wf=true;setPressed('v-ui','v-wf',false);render('jump');};
-document.getElementById('v-all').onclick=()=>{const keep=[cur,param,S.wf];buildBoard('all',{view:true,wf:S.wf,wfBack:S.wf});};
+document.getElementById('v-all').onclick=()=>{buildBoard('all',{view:true,wf:false,wfBack:false});};
 const ord=MAIN.map(s=>s.id);
 document.getElementById('prev').onclick=()=>{const i=ord.indexOf(cur);stack=[];const id=ord[(i-1+ord.length)%ord.length];if(id==='chat')chatStart('home');cur=id;param={};render('back');};
 document.getElementById('next').onclick=()=>{const i=ord.indexOf(cur);stack=[];const id=ord[(i+1)%ord.length];if(id==='chat')chatStart('home');cur=id;param={};render('fwd');};
