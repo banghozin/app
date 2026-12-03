@@ -730,7 +730,7 @@ def('launcher','B-00','휴대폰 바탕화면','buy',()=>{const apps=[['phone','
 def('ext-push','B-01','잠금 화면 푸시 알림','buy',()=>{const a=S.autoCh,q=a.on?quickFill(bm(),a.cr,a.days):null,s0=S.sold[0];return `<div class="body lockbg" style="display:flex;flex-direction:column;gap:10px;padding-top:20px">
   <div class="center" style="margin-bottom:28px"><span style="font-size:15px;opacity:.8">11월 20일 금요일</span><span style="font-size:80px;font-weight:300;letter-spacing:-3px;line-height:1.1">23:48</span></div>
   ${a.on?`<button class="noti" data-act="autorun"><span class="grow"><span class="row"><b>크레셀</b><span class="tiny">지금</span></span><span style="font-size:13.5px;line-height:1.5;display:block;margin-top:2px">${bm()} 잔여 5%. 자동 충전 ${a.cr}크레딧, ${won(q.sum)}.</span></span></button>`
-  :`<button class="noti" data-go="quick"><span class="grow"><span class="row"><b>크레셀</b><span class="tiny">지금</span></span><span style="font-size:13.5px;line-height:1.5;display:block;margin-top:2px">${bm()} 잔여 5%. 10크레딧 ${won(lowest(bm()))}부터 바로 충전할 수 있습니다.</span></span></button>`}
+  :`<button class="noti" data-go="quick"><span class="grow"><span class="row"><b>크레셀</b><span class="tiny">지금</span></span><span style="font-size:13.5px;line-height:1.5;display:block;margin-top:2px">${bm()} 잔여 8%. 10크레딧 ${won(lowest(bm()))}부터 바로 충전할 수 있습니다.</span></span></button>`}
   ${s0?`<button class="noti" data-go="sold"><span class="grow"><span class="row"><b>크레셀</b><span class="tiny">2시간 전</span></span><span style="font-size:13.5px;line-height:1.5;display:block;margin-top:2px">${s0.cr}크레딧 판매 완료. 정산 예정 ${won(settleOf(s0))}.</span></span></button>`:''}
  </div>`;},{dark:true});
 def('invite','B-02','친구 초대','buy',()=>`${hdr('')}<div class="body" style="padding-top:20px">
@@ -758,12 +758,12 @@ def('home','C-01','홈',null,()=>{const c=S.charged,a=S.autoCh;return `${bigHdr(
   <div class="aigrid mt8">${['Claude','GPT','Gemini'].map(m=>`<button class="aitile" data-act="pickmodel" data-m="${m}">${aiIc(m,38)}<b>${won(lowest(m))}</b><span class="meta" style="margin:0">${I('list',12)}${pool().filter(l=>l.model===m).length}건</span></button>`).join('')}</div>
  </div><div class="foot"><button class="btn" data-go="quick">${I('zap',18)}빠른 구매</button></div>${tabs('home')}`;},{tab:true});
 def('inbox','C-02','알림함',null,()=>`${hdr('알림')}<div class="body">
-  <div class="list">${[['zap','한도 5% 남음','10크레딧 490원부터 충전 가능','방금','quick',1],['check','충전 완료','Claude 계정에 40크레딧','11월 12일','bought',0],['trend','가격 자동 인하','판매 중인 10크레딧, 470원 적용','11월 11일','dropped',0],['gift','초대 보상','친구 첫 거래, 10크레딧 지급','11월 8일','invite',0]].slice(0,S.fresh?1:4).map(([ic,t,s,d,go,n])=>`<button class="li" data-go="${go}"><span class="ri">${I(ic,19)}</span><span class="grow"><span class="row"><span class="t" style="font-size:14.5px">${t}</span><span class="tiny">${d}</span></span><div class="tiny mt4">${s}</div></span>${n?'<span class="live"></span>':''}</button>`).join('')}</div>
+  <div class="list">${[['zap','한도 8% 남음','10크레딧 490원부터 충전 가능','방금','quick',1],['check','충전 완료','Claude 계정에 40크레딧','11월 12일','bought',0],['trend','가격 자동 인하','판매 중인 10크레딧, 470원 적용','11월 11일','dropped',0],['gift','초대 보상','친구 첫 거래, 10크레딧 지급','11월 8일','invite',0]].slice(0,S.fresh?1:4).map(([ic,t,s,d,go,n])=>`<button class="li" data-go="${go}"><span class="ri">${I(ic,19)}</span><span class="grow"><span class="row"><span class="t" style="font-size:14.5px">${t}</span><span class="tiny">${d}</span></span><div class="tiny mt4">${s}</div></span>${n?'<span class="live"></span>':''}</button>`).join('')}</div>
  </div>`);
 def('ai-reco','C-03','추천 양 계산 근거','buy',()=>`${hdr('')}<div class="body" style="padding-top:12px">
   <span class="sub">추천</span><div class="huge mt4"><span data-up="30" data-unit="%">30%</span></div><p class="sub mt8">${bp()} 기준 30크레딧. 바쁜 날 하루 평균 15%, 2일 기준입니다.</p>
   <h3 class="sec mt32">최근 7일 사용량</h3><span class="tiny mt4" style="display:block">${bp()} 기준 %, 연동한 사용 기록</span>
-  ${chart([6,2,9,4,15,3,12],['토','일','월','화','수','목','오늘'],18,'%',6)}
+  ${chart([13,11,15,12,15,14,12],['토','일','월','화','수','목','오늘'],18,'%',6)}
   <div class="kv mt24"><div class="row"><span>바쁜 날 하루 평균</span><b>15%</b></div><div class="row"><span>오늘 사용</span><b>12%</b></div><div class="row"><span>주간 잔여</span><b>8%</b></div></div>
  </div><div class="foot"><button class="btn" data-act="reco">30크레딧 빠른 구매</button></div>`);
 
@@ -1196,7 +1196,7 @@ const A={
  topnoti:()=>{scr.querySelectorAll('.hbanner').forEach(e=>e.remove());const a=S.autoCh,q=a.on?quickFill(bm(),a.cr,a.days):null;
   setTimeout(()=>{const b=document.createElement('button');b.className='hbanner';
    if(a.on)b.dataset.act='autorun';else b.dataset.go='quick';
-   b.innerHTML=`<span class="ic">C</span><span class="grow"><span class="row"><b>크레셀</b><span class="tiny">지금</span></span><span style="font-size:13.5px;line-height:1.5;display:block;margin-top:2px">${a.on?`${bm()} 잔여 5%. 자동 충전 ${a.cr}크레딧, ${won(q.sum)}.`:`${bm()} 잔여 5%. 10크레딧 ${won(lowest(bm()))}부터 바로 충전할 수 있습니다.`}</span></span>`;
+   b.innerHTML=`<span class="ic">C</span><span class="grow"><span class="row"><b>크레셀</b><span class="tiny">지금</span></span><span style="font-size:13.5px;line-height:1.5;display:block;margin-top:2px">${a.on?`${bm()} 잔여 5%. 자동 충전 ${a.cr}크레딧, ${won(q.sum)}.`:`${bm()} 잔여 8%. 10크레딧 ${won(lowest(bm()))}부터 바로 충전할 수 있습니다.`}</span></span>`;
    scr.appendChild(b);setTimeout(()=>{if(b.isConnected){b.classList.add('out');setTimeout(()=>b.remove(),320);}},6000);},350);},
  wfboard:()=>buildBoard('all',{view:true,wf:false,wfBack:false}),
  back,
